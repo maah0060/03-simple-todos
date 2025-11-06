@@ -25,8 +25,18 @@ function App() {
     );
   };
 
+  const done = todos.filter((todo) => todo.done).length;
+
+  const handleDeleteTodo = (id: number) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (todoTitle.length < 3) {
+      return;
+    }
 
     const newTodo: Todo = {
       id: Math.max(0, ...todos.map((todo) => todo.id)) + 1,
@@ -42,20 +52,44 @@ function App() {
   return (
     <>
       <h1>Todos</h1>
-      <TodoCounter count={todos.length} />
+      <TodoCounter count={todos.length} done={done} />
       {todos.length > 0 ? (
         <>
           <ul>
             {todos.map((todo) => (
-              <li
-                key={todo.id}
-                onClick={() => handleDoneTodo(todo.id)}
-                style={{ cursor: "pointer" }}
-              >
-                {todo.title}
-                {todo.done ? " Done " : ""}
-                {/* <button onClick={() => handleDoneTodo(todo.id)}>Done</button> */}
-                <button className="btn btn-danger btn-sm m-2">Delete</button>
+              <li key={todo.id} style={{ cursor: "pointer" }}>
+                <span onClick={() => handleDoneTodo(todo.id)}>
+                  {todo.title}
+                  {todo.done ? " Done " : ""}
+                </span>
+
+                <button
+                  className="btn btn-danger btn-sm m-2"
+                  onClick={() => handleDeleteTodo(todo.id)}
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+          <h2>Done todos</h2>
+          <ul>
+            {todos.map((todo) => (
+              <li key={todo.id} style={{ cursor: "pointer" }}>
+                {todo.done && (
+                  <>
+                    {" "}
+                    <span onClick={() => handleDoneTodo(todo.id)}>
+                      {todo.title}{" "}
+                    </span>
+                    <button
+                      className="btn btn-danger btn-sm m-2"
+                      onClick={() => handleDeleteTodo(todo.id)}
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -71,9 +105,18 @@ function App() {
           onChange={(e) => setTodoTitle(e.target.value)}
           value={todoTitle}
         />
-        <button type="submit" className="btn btn-primary btn-sm">
-          Submit
-        </button>
+        {todoTitle.length < 3 ? (
+          <>
+            <button type="submit" className="btn btn-primary btn-sm" disabled>
+              Submit
+            </button>
+            <p>Todo title has to be more than 3 characters</p>
+          </>
+        ) : (
+          <button type="submit" className="btn btn-primary btn-sm">
+            Submit
+          </button>
+        )}
       </form>
     </>
   );
